@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RAG Knowledge Hub</title>
+<style>body{font-family:Arial,sans-serif;background:#f4f8f7;margin:0}main{max-width:920px;margin:auto;padding:32px}section{background:white;border:1px solid #d7e5df;border-radius:8px;padding:18px;margin:14px 0}textarea,input{width:100%;padding:10px;margin:6px 0;box-sizing:border-box}button{padding:10px 14px;background:#0f766e;color:white;border:0;border-radius:6px}</style></head>
+<body><main><h1>RAG Knowledge Hub</h1>
+<section><h2>Add Note</h2><input id="docTitle" placeholder="Title"><textarea id="content" placeholder="Knowledge snippet"></textarea><button onclick="addDoc()">Save</button></section>
+<section><h2>Ask</h2><input id="question" placeholder="What is RAG?"><button onclick="ask()">Ask</button><p id="answer"></p><ul id="citations"></ul></section>
+</main><script>
+async function api(url,o){const r=await fetch(url,o);return r.json()}
+async function addDoc(){await api('/api/documents',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:docTitle.value,content:content.value})});docTitle.value='';content.value=''}
+async function ask(){const data=await api('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:question.value})});answer.textContent=data.answer;citations.innerHTML=data.citations.map(c=>`<li><b>${c.title}</b>: ${c.content}</li>`).join('')}
+</script></body></html>
